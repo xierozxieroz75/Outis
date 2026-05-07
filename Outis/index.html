@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Οὖτις — Projet photographique · Collodion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&family=Cormorant:ital,wght@0,300;1,300&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — OUTIS / COLLODION PROJECT
+     Typographie : Cormorant Garamond · JetBrains Mono
+     Palette : Noir profond · Sépia argent · Or pâle
+  ============================================================ */
+
+  :root {
+    --noir:       #0a0906;
+    --noir-2:     #111009;
+    --brun-fonce: #1a1610;
+    --sepia:      #c8b89a;
+    --sepia-clair:#e8d9c0;
+    --or:         #b8965a;
+    --or-pale:    #d4a853;
+    --blanc-cire: #f0e8d8;
+    --gris-argent:#7a7268;
+    --gris-clair: #4a453e;
+
+    --font-serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+    --font-mono:  'JetBrains Mono', 'Courier New', monospace;
+    --font-read:  'Cormorant Garamond', Georgia, serif; /* remplacé en mode DYS */
+
+    --transition: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-fast: 0.3s ease;
+  }
+
+  /* ── Mode lecture DYS ────────────────────────────────────── */
+  body.dys-mode {
+    --font-read: 'Atkinson Hyperlegible', Arial, sans-serif;
+  }
+
+  /* Textes longs uniquement — titres conservés en Cormorant */
+  body.dys-mode p,
+  body.dys-mode li,
+  body.dys-mode .carnet-excerpt,
+  body.dys-mode .tarifs-intro,
+  body.dys-mode .tarif-includes li,
+  body.dys-mode .demarche-text p,
+  body.dys-mode .technique-desc,
+  body.dys-mode .paiement-text,
+  body.dys-mode .tarif-note,
+  body.dys-mode .contact-text p,
+  body.dys-mode .carnets-intro,
+  body.dys-mode .hero-desc {
+    font-family: var(--font-read);
+    font-size: 1.05rem;
+    line-height: 2.1;
+    letter-spacing: 0.03em;
+    word-spacing: 0.12em;
+    color: var(--blanc-cire); /* contraste renforcé */
+  }
+
+  /* Extraits de carnets */
+  body.dys-mode .carnet-excerpt {
+    font-size: 0.97rem;
+  }
+
+  /* Bouton DYS dans la nav */
+  .dys-btn {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--gris-argent);
+    background: none;
+    border: 1px solid transparent;
+    cursor: none;
+    padding: 0.2rem 0.5rem;
+    transition: color 0.3s ease, border-color 0.3s ease;
+    text-transform: uppercase;
+    margin-left: 0.4rem;
+  }
+  .dys-btn:hover,
+  .dys-btn.active {
+    color: var(--or-pale);
+    border-color: rgba(184,150,90,0.35);
+  }
+  .dys-btn.active {
+    background: rgba(184,150,90,0.06);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--noir);
+    color: var(--sepia-clair);
+    font-family: var(--font-serif);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Portrait fantôme ─────────────────────────────────────── */
+  .ghost-portrait {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: opacity;
+  }
+  .ghost-portrait.visible {
+    opacity: 1;
+  }
+
+  .ghost-img {
+    position: absolute;
+    inset: 0;
+    background-image: url('hero.jpg');
+    background-size: cover;
+    background-position: center 20%;
+    filter: sepia(30%) brightness(0.38) contrast(1.15) blur(0.4px);
+    mix-blend-mode: screen;
+    opacity: 0.13;
+    transform: scale(1.01);
+    transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+  }
+  .ghost-portrait.visible .ghost-img {
+    transform: scale(1.0);
+  }
+
+  /* Masque radial : le visage émerge du centre, fondu vers les bords */
+  .ghost-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 65% at var(--gx, 50%) var(--gy, 48%),
+      transparent 0%,
+      rgba(10,9,6,0.55) 55%,
+      rgba(10,9,6,0.88) 80%,
+      rgba(10,9,6,0.97) 100%);
+    transition: background 0.8s ease;
+    mix-blend-mode: multiply;
+  }
+
+  /* ── Curseur personnalisé ─────────────────────────────────── */
+  .cursor {
+    width: 8px;
+    height: 8px;
+    background: var(--or);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, opacity 0.3s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--or);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    opacity: 0.5;
+  }
+
+  /* ── Navigation ───────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.8rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    mix-blend-mode: normal;
+    transition: background var(--transition);
+  }
+  nav.scrolled {
+    background: rgba(10,9,6,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(184,150,90,0.12);
+  }
+
+  .nav-monogram {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+  }
+
+  /* Monogramme SVG inline */
+  .monogram-svg {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .nav-title-block {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .nav-title-main {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: var(--sepia-clair);
+    text-transform: uppercase;
+  }
+  .nav-title-sub {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    color: var(--gris-argent);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gris-argent);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--or);
+    transition: width var(--transition-fast);
+  }
+  .nav-links a:hover {
+    color: var(--or-pale);
+  }
+  .nav-links a:hover::after {
+    width: 100%;
+  }
+
+  /* Sélecteur de langue */
+  .lang-switcher {
+    display: flex;
+    gap: 0.6rem;
+    margin-left: 1.5rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid rgba(184,150,90,0.2);
+  }
+  .lang-btn {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: var(--gris-argent);
+    background: none;
+    border: none;
+    cursor: none;
+    padding: 0.2rem 0.3rem;
+    transition: color var(--transition-fast);
+    text-transform: uppercase;
+  }
+  .lang-btn:hover, .lang-btn.active {
+    color: var(--or-pale);
+  }
+  .lang-btn.active {
+    border-bottom: 1px solid var(--or);
+  }
+
+  /* ── HERO ─────────────────────────────────────────────────── */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('hero.jpg');
+    background-size: cover;
+    background-position: center 20%;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+    filter: sepia(20%) brightness(0.55) contrast(1.1);
+  }
+  #hero.loaded .hero-bg {
+    transform: scale(1.0);
+  }
+
+  /* Vignette photographique */
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+      transparent 30%,
+      rgba(10,9,6,0.4) 65%,
+      rgba(10,9,6,0.85) 100%);
+  }
+
+  /* Grain photographique */
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 256px;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 4rem 6rem;
+    max-width: 680px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.2s ease 0.4s, transform 1.2s ease 0.4s;
+  }
+  #hero.loaded .hero-content {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-overline {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--or);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-overline::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--or);
+    opacity: 0.6;
+  }
+
+  .hero-title {
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--blanc-cire);
+    margin-bottom: 0.4rem;
+  }
+  .hero-title span.hero-series {
+    display: block;
+    font-style: italic;
+    font-size: 0.28em;
+    letter-spacing: 0.22em;
+    color: var(--or);
+    font-family: var(--font-mono);
+    text-transform: none;
+    margin-top: 0.5rem;
+    margin-bottom: 0.2rem;
+    opacity: 0.8;
+  }
+  .hero-title span.hero-series em {
+    font-style: normal;
+    color: var(--sepia-clair);
+  }
+  .hero-title span:not(.hero-series) {
+    display: block;
+    font-style: normal;
+    font-weight: 300;
+    font-size: 0.45em;
+    letter-spacing: 0.35em;
+    color: var(--sepia);
+    text-transform: uppercase;
+    margin-top: 0.8rem;
+    font-family: var(--font-mono);
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--sepia);
+    max-width: 420px;
+    line-height: 1.6;
+    margin-top: 1.8rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--noir);
+    background: var(--or);
+    padding: 0.85rem 2rem;
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+  .hero-cta:hover {
+    background: var(--or-pale);
+  }
+
+  /* Coordonnées GPS en bas à droite */
+  .hero-coords {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    color: rgba(200,184,154,0.35);
+    z-index: 2;
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.45;
+    animation: scrollPulse 2.5s ease-in-out infinite;
+  }
+  .scroll-indicator span {
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sepia);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--or), transparent);
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.45; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.7; transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── Sections communes ────────────────────────────────────── */
+  section {
+    padding: 7rem 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--or);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--or);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.05;
+    color: var(--blanc-cire);
+    margin-bottom: 2rem;
+  }
+
+  .rule-thin {
+    width: 60px;
+    height: 1px;
+    background: var(--or);
+    opacity: 0.4;
+    margin: 2.5rem 0;
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── DÉMARCHE ─────────────────────────────────────────────── */
+  #demarche {
+    background: var(--noir-2);
+    border-top: 1px solid rgba(184,150,90,0.08);
+  }
+
+  .demarche-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .demarche-text p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--sepia);
+    margin-bottom: 1.4rem;
+  }
+  .demarche-text p strong {
+    font-weight: 400;
+    color: var(--sepia-clair);
+  }
+
+  .demarche-aside {
+    border-left: 1px solid rgba(184,150,90,0.2);
+    padding-left: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .technique-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .technique-name {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or);
+  }
+  .technique-desc {
+    font-size: 0.95rem;
+    color: var(--sepia);
+    line-height: 1.55;
+  }
+
+  /* ── SÉRIES ───────────────────────────────────────────────── */
+  #series {
+    background: var(--noir);
+  }
+
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5px;
+    margin-top: 4rem;
+  }
+
+  .serie-card {
+    position: relative;
+    aspect-ratio: 4/5;
+    background: var(--brun-fonce);
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* Image réelle dans les cartes */
+  .serie-card img.serie-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform var(--transition);
+  }
+  .serie-card:hover img.serie-img {
+    transform: scale(1.04);
+  }
+
+  /* Badge de destination */
+  .serie-badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 3;
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid;
+    backdrop-filter: blur(4px);
+  }
+  .serie-badge.commercial {
+    color: var(--or);
+    border-color: rgba(184,150,90,0.5);
+    background: rgba(10,9,6,0.5);
+  }
+  .serie-badge.institution {
+    color: var(--gris-argent);
+    border-color: rgba(122,114,104,0.4);
+    background: rgba(10,9,6,0.5);
+  }
+  .serie-card::before {
+    display: none;
+  }
+  .serie-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(10,9,6,0.88) 100%);
+    z-index: 1;
+    transition: opacity var(--transition);
+  }
+  .serie-card:hover .serie-card-overlay {
+    opacity: 0.7;
+  }
+
+  .serie-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--brun-fonce), #0f0e0b);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--gris-clair);
+    text-transform: uppercase;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform var(--transition);
+  }
+  .serie-card:hover .serie-placeholder {
+    transform: scale(1.04);
+  }
+
+  .serie-icon {
+    width: 40px;
+    height: 40px;
+    opacity: 0.25;
+  }
+
+  .serie-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2rem;
+    z-index: 2;
+    transform: translateY(8px);
+    transition: transform var(--transition);
+  }
+  .serie-card:hover .serie-info {
+    transform: translateY(0);
+  }
+
+  .serie-label {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 0.4rem;
+  }
+  .serie-name {
+    font-size: 1.3rem;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--blanc-cire);
+    line-height: 1.1;
+  }
+  .serie-count {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    color: var(--gris-argent);
+    margin-top: 0.4rem;
+    letter-spacing: 0.15em;
+  }
+
+  /* ── ATELIERS & TARIFS ────────────────────────────────────── */
+  #ateliers {
+    background: var(--brun-fonce);
+    border-top: 1px solid rgba(184,150,90,0.08);
+    border-bottom: 1px solid rgba(184,150,90,0.08);
+  }
+
+  .tarifs-intro {
+    font-size: 1.1rem;
+    color: var(--sepia);
+    max-width: 600px;
+    line-height: 1.75;
+    margin-bottom: 4rem;
+  }
+
+  .tarifs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(184,150,90,0.1);
+  }
+
+  .tarif-card {
+    background: var(--noir-2);
+    padding: 3rem 2.5rem;
+    position: relative;
+    transition: background var(--transition-fast);
+  }
+  .tarif-card:hover {
+    background: rgba(26,22,16,0.95);
+  }
+  .tarif-card.featured {
+    background: rgba(184,150,90,0.06);
+    border: 1px solid rgba(184,150,90,0.2);
+  }
+
+  .tarif-badge {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-bottom: 1.5rem;
+  }
+
+  .tarif-technique {
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--blanc-cire);
+    margin-bottom: 0.4rem;
+    line-height: 1.1;
+  }
+
+  .tarif-format {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    color: var(--gris-argent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .tarif-prix {
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--or-pale);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .tarif-prix sup {
+    font-size: 1rem;
+    vertical-align: super;
+    color: var(--or);
+  }
+  .tarif-prix-note {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    color: var(--gris-argent);
+    letter-spacing: 0.15em;
+    margin-bottom: 2rem;
+  }
+
+  .tarif-includes {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .tarif-includes li {
+    font-size: 0.88rem;
+    color: var(--sepia);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .tarif-includes li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--or);
+    opacity: 0.5;
+  }
+
+  .tarif-note {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(184,150,90,0.1);
+    font-size: 0.85rem;
+    color: var(--gris-argent);
+    font-style: italic;
+  }
+
+  .paiement-block {
+    margin-top: 4rem;
+    padding: 2.5rem;
+    border: 1px solid rgba(184,150,90,0.15);
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    max-width: 600px;
+  }
+
+  .paiement-icons {
+    display: flex;
+    gap: 1.5rem;
+    flex-shrink: 0;
+  }
+  .paiement-icon {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--or);
+    border: 1px solid rgba(184,150,90,0.3);
+    padding: 0.5rem 0.8rem;
+  }
+
+  .paiement-text {
+    font-size: 0.85rem;
+    color: var(--sepia);
+    line-height: 1.55;
+  }
+
+  /* ── CARNETS / BLOG ───────────────────────────────────────── */
+  #carnets {
+    background: var(--noir);
+  }
+
+  .carnets-intro {
+    font-size: 1.1rem;
+    color: var(--sepia);
+    max-width: 560px;
+    line-height: 1.75;
+    margin-bottom: 4rem;
+    font-style: italic;
+  }
+
+  .carnets-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1px;
+    background: rgba(184,150,90,0.08);
+  }
+
+  .carnet-item {
+    background: var(--noir-2);
+    padding: 3rem;
+    cursor: none;
+    transition: background var(--transition-fast);
+    text-decoration: none;
+    display: block;
+  }
+  .carnet-item:hover {
+    background: rgba(26,22,16,0.9);
+  }
+  .carnet-item.side {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0;
+    background: transparent;
+  }
+  .carnet-sub {
+    background: var(--noir-2);
+    padding: 2rem;
+    flex: 1;
+    text-decoration: none;
+    display: block;
+    transition: background var(--transition-fast);
+  }
+  .carnet-sub:hover {
+    background: rgba(26,22,16,0.9);
+  }
+
+  .carnet-date {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    color: var(--or);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .carnet-category {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+    color: var(--gris-argent);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .carnet-title {
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--blanc-cire);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .carnet-sub .carnet-title {
+    font-size: 1.15rem;
+  }
+
+  .carnet-excerpt {
+    font-size: 0.9rem;
+    color: var(--sepia);
+    line-height: 1.65;
+  }
+
+  .carnet-lire {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or);
+    margin-top: 1.5rem;
+    transition: gap var(--transition-fast);
+  }
+  .carnet-item:hover .carnet-lire,
+  .carnet-sub:hover .carnet-lire {
+    gap: 1rem;
+  }
+  .carnet-lire::after {
+    content: '→';
+  }
+
+  .carnets-cta {
+    margin-top: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  .btn-outline {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--or);
+    border: 1px solid rgba(184,150,90,0.4);
+    padding: 0.8rem 1.8rem;
+    text-decoration: none;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+    cursor: none;
+  }
+  .btn-outline:hover {
+    border-color: var(--or);
+    background: rgba(184,150,90,0.06);
+  }
+
+  /* ── CONTACT ─────────────────────────────────────────────── */
+  #contact {
+    background: var(--noir-2);
+    border-top: 1px solid rgba(184,150,90,0.08);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+  }
+
+  .contact-text p {
+    font-size: 1.05rem;
+    color: var(--sepia);
+    line-height: 1.75;
+    margin-bottom: 1.2rem;
+  }
+
+  .contact-links {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    text-decoration: none;
+    transition: opacity var(--transition-fast);
+  }
+  .contact-link:hover { opacity: 0.7; }
+  .contact-link-label {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or);
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .contact-link-value {
+    font-size: 0.92rem;
+    color: var(--sepia-clair);
+  }
+
+  /* Formulaire de contact */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .form-label {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gris-argent);
+  }
+  .form-input, .form-textarea {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(184,150,90,0.2);
+    padding: 0.6rem 0;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--sepia-clair);
+    outline: none;
+    transition: border-color var(--transition-fast);
+    cursor: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--or);
+  }
+  .form-textarea {
+    resize: none;
+    height: 100px;
+    font-family: var(--font-serif);
+  }
+  .form-input::placeholder, .form-textarea::placeholder {
+    color: var(--gris-clair);
+    font-style: italic;
+  }
+  .form-submit {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--noir);
+    background: var(--or);
+    border: none;
+    padding: 0.9rem 2.2rem;
+    cursor: none;
+    align-self: flex-start;
+    transition: background var(--transition-fast);
+  }
+  .form-submit:hover { background: var(--or-pale); }
+
+  /* ── FOOTER ───────────────────────────────────────────────── */
+  footer {
+    background: var(--noir);
+    border-top: 1px solid rgba(184,150,90,0.08);
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-mono {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gris-clair);
+  }
+
+  .footer-greek {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    color: rgba(184,150,90,0.25);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── RESPONSIVE ───────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+    .hero-content { padding: 0 2rem 5rem; }
+    .demarche-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .series-grid { grid-template-columns: 1fr 1fr; }
+    .tarifs-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .carnets-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .series-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 3rem; }
+    .container { padding: 0 1.5rem; }
+    section { padding: 4rem 0; }
+  }
+  /* ── GALERIES PAR SÉRIE ──────────────────────────────────── */
+  .gallery-section {
+    background: var(--noir-2);
+    border-top: 1px solid rgba(184,150,90,0.06);
+    padding: 5rem 0;
+  }
+
+  .gallery-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 3px;
+  }
+
+  .gallery-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    cursor: none;
+    background: var(--brun-fonce);
+  }
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                filter 0.5s ease;
+    filter: sepia(15%) brightness(0.9);
+  }
+  .gallery-thumb:hover img {
+    transform: scale(1.06);
+    filter: sepia(5%) brightness(1.0);
+  }
+  .gallery-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(10,9,6,0);
+    transition: background 0.4s ease;
+  }
+  .gallery-thumb:hover::after {
+    background: rgba(10,9,6,0.12);
+  }
+
+  /* Icône zoom au survol */
+  .gallery-thumb-icon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0;
+    z-index: 2;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  .gallery-thumb:hover .gallery-thumb-icon {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* ── LIGHTBOX ─────────────────────────────────────────────── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(5,4,3,0.97);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .lightbox.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .lightbox-img-wrap {
+    position: relative;
+    max-width: 88vw;
+    max-height: 88vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox-img-wrap img {
+    max-width: 88vw;
+    max-height: 88vh;
+    object-fit: contain;
+    display: block;
+    filter: sepia(8%) brightness(0.95);
+    transition: opacity 0.35s ease;
+  }
+  .lightbox-img-wrap img.fading {
+    opacity: 0;
+  }
+
+  /* Grain sur la lightbox */
+  .lightbox-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 2rem; right: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gris-argent);
+    background: none;
+    border: none;
+    cursor: none;
+    transition: color 0.3s ease;
+    z-index: 2;
+  }
+  .lightbox-close:hover { color: var(--or); }
+
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: none;
+    padding: 2rem 1.5rem;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+    opacity: 0.4;
+  }
+  .lightbox-nav:hover { opacity: 1; }
+  .lightbox-nav.prev { left: 1.5rem; }
+  .lightbox-nav.next { right: 1.5rem; }
+  .lightbox-nav svg {
+    width: 24px; height: 24px;
+    stroke: var(--sepia-clair);
+    fill: none;
+    stroke-width: 1;
+  }
+
+  .lightbox-counter {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.25em;
+    color: var(--gris-argent);
+  }
+
+  .lightbox-caption {
+    position: fixed;
+    bottom: 3.5rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--sepia);
+    text-align: center;
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  /* ── TRANSITION CYANOTYPE ─────────────────────────────────── */
+  .cyano-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(14, 42, 68, 0.55);
+    transition: opacity 0.5s ease;
+  }
+  .cyano-overlay.flash {
+    opacity: 1;
+  }
+
+</style>
+</head>
+
+<body>
+<!-- Overlay transition cyanotype -->
+<div class="cyano-overlay" id="cyanoOverlay"></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lightbox-grain"></div>
+  <button class="lightbox-close" id="lbClose">Fermer · Esc</button>
+  <button class="lightbox-nav prev" id="lbPrev" aria-label="Précédent">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="lightbox-img-wrap">
+    <img id="lbImg" src="" alt="">
+  </div>
+  <button class="lightbox-nav next" id="lbNext" aria-label="Suivant">
+    <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+  </button>
+  <div class="lightbox-caption" id="lbCaption"></div>
+  <div class="lightbox-counter" id="lbCounter"></div>
+</div>
+
+<!-- Portrait fantôme -->
+<div class="ghost-portrait" id="ghostPortrait" aria-hidden="true">
+  <div class="ghost-img"></div>
+  <div class="ghost-vignette"></div>
+</div>
+
+<!-- Curseur -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── Navigation ──────────────────────────────────────────── -->
+<nav id="nav">
+  <a href="#hero" class="nav-monogram">
+    <!-- Monogramme SVG -->
+    <svg class="monogram-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="23" stroke="rgba(184,150,90,0.3)" stroke-width="0.5"/>
+      <text x="24" y="30" 
+            font-family="Cormorant Garamond, Georgia, serif" 
+            font-size="20" 
+            font-weight="300" 
+            font-style="italic"
+            fill="#b8965a" 
+            text-anchor="middle" 
+            letter-spacing="1">
+        Ο
+      </text>
+      <line x1="8" y1="36" x2="40" y2="36" stroke="rgba(184,150,90,0.2)" stroke-width="0.5"/>
+    </svg>
+    <div class="nav-title-block">
+      <span class="nav-title-main" data-i18n="nav-title">Patrice Coudert</span>
+      <span class="nav-title-sub" data-i18n="nav-sub">Photographie argentique · Bretagne</span>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#demarche" data-i18n="nav-demarche">Démarche</a></li>
+    <li><a href="#series" data-i18n="nav-series">Séries</a></li>
+    <li><a href="#seances" data-i18n="nav-seances">Séances</a></li>
+    <li><a href="#ateliers" data-i18n="nav-ateliers">Ateliers</a></li>
+    <li><a href="#carnets" data-i18n="nav-carnets">Carnets</a></li>
+    <li><a href="#contact" data-i18n="nav-contact">Contact</a></li>
+    <li class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+      <button class="dys-btn" id="dysBtn" onclick="toggleDys()" title="Mode lecture accessible">Aa</button>
+    </li>
+  </ul>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-grain"></div>
+
+  <div class="hero-content">
+    <div class="hero-overline" data-i18n="hero-overline">Collodion humide · Bretagne</div>
+    <h1 class="hero-title">
+      Ο&#965;&#787;τις
+      <span class="hero-series" data-i18n="hero-series">— série <em>Absens</em></span>
+      <span data-i18n="hero-subtitle">Photographies au collodion · Plaques de verre &amp; métal</span>
+    </h1>
+    <p class="hero-desc" data-i18n="hero-desc">
+      Des portraits qui échappent à la reconnaissance. Une pratique photographique qui convoque le temps long du XIXe siècle pour interroger la présence et l'absence dans le contemporain.
+    </p>
+    <a href="#demarche" class="hero-cta" data-i18n="hero-cta">Découvrir la démarche</a>
+  </div>
+
+  <div class="hero-coords">48°06'N 1°40'W — Bretagne, France</div>
+
+  <div class="scroll-indicator">
+    <span data-i18n="scroll">Défiler</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── DÉMARCHE ─────────────────────────────────────────────── -->
+<section id="demarche">
+  <div class="container">
+    <div class="section-label" data-i18n="label-demarche">Démarche</div>
+    <div class="demarche-grid">
+      <div class="demarche-text reveal">
+        <h2 class="section-title" data-i18n="demarche-title">Une photographie<br>du temps retrouvé</h2>
+        <div class="rule-thin"></div>
+        <p data-i18n="demarche-p1">
+          Le collodion humide impose une lenteur incompatible avec notre époque — <strong>trois à huit minutes</strong> de préparation pour une plaque qui ne tolère ni hâte ni distraction. C'est précisément cette contrainte qui m'intéresse : elle restaure à l'acte photographique sa dimension rituelle.
+        </p>
+        <p data-i18n="demarche-p2">
+          Mes séries explorent la tension entre <strong>présence et anonymat</strong>, entre la trace indicielle du sujet et sa dissolution dans le fond sombre. La matière elle-même — collodion, nitrate d'argent, vernis — participe à la signification de chaque image.
+        </p>
+        <p data-i18n="demarche-p3">
+          Le paysage breton est un terrain d'expérimentation complémentaire : côtes, landes, mégalithes. Des géographies qui portent aussi leur propre temporalité longue.
+        </p>
+      </div>
+
+      <div class="demarche-aside reveal">
+        <div class="technique-item">
+          <span class="technique-name" data-i18n="tech1-name">Ferrotype</span>
+          <span class="technique-desc" data-i18n="tech1-desc">Plaque de métal noirci au collodion. Technique d'introduction au procédé, robuste et directement manipulable. Phase 1 des ateliers.</span>
+        </div>
+        <div class="technique-item">
+          <span class="technique-name" data-i18n="tech2-name">Ambrotype</span>
+          <span class="technique-desc" data-i18n="tech2-desc">Négatif sur verre renversé en positif par un fond sombre. La transparence du support crée une profondeur particulière, lunaire.</span>
+        </div>
+        <div class="technique-item">
+          <span class="technique-name" data-i18n="tech3-name">Cyanotype</span>
+          <span class="technique-desc" data-i18n="tech3-desc">Procédé aux sels de fer. Bleu prussien sur coton ou papier. Permet une approche accessible et expérimentale du tirage contact.</span>
+        </div>
+        <div class="technique-item">
+          <span class="technique-name" data-i18n="tech4-name">Laboratoire nomade</span>
+          <span class="technique-desc" data-i18n="tech4-desc">Coffre de voyage 1890 reconverti en chambre noire portable. Prises de vue en extérieur sur les sites de Bretagne.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SÉRIES ───────────────────────────────────────────────── -->
+<section id="series">
+  <div class="container">
+    <div class="section-label" data-i18n="label-series">Séries photographiques</div>
+    <h2 class="section-title reveal" data-i18n="series-title">Corpus en cours</h2>
+  </div>
+
+  <div class="series-grid reveal">
+    <!-- Portrait / Vitrine commerciale -->
+    <div class="serie-card">
+      <img class="serie-img" src="portrait.jpg" alt="Portrait · Présences" style="object-position:center top;">
+      <div class="serie-card-overlay"></div>
+      <span class="serie-badge commercial">Atelier · Portrait</span>
+      <div class="serie-info">
+        <div class="serie-label">Οὖτις · Présences</div>
+        <div class="serie-name">Portraits</div>
+        <div class="serie-count">Ferrotype · Ambrotype · Vitrine commerciale</div>
+      </div>
+    </div>
+
+    <!-- Recherche Art — Bouche / Effacement -->
+    <div class="serie-card">
+      <img class="serie-img" src="bouche.jpg" alt="Effacement · Recherche Art">
+      <div class="serie-card-overlay"></div>
+      <span class="serie-badge institution">Collectors · Institutions</span>
+      <div class="serie-info">
+        <div class="serie-label">Οὖτις · Effacement</div>
+        <div class="serie-name">Recherche &amp; Art</div>
+        <div class="serie-count">Série Absens · Déconstruction du signe</div>
+      </div>
+    </div>
+
+    <!-- Paysage Recherche Art — Montana -->
+    <div class="serie-card">
+      <img class="serie-img" src="montana.jpg" alt="Absens · Territoires">
+      <div class="serie-card-overlay"></div>
+      <span class="serie-badge institution">Collectors · Institutions</span>
+      <div class="serie-info">
+        <div class="serie-label">Οὖτις · Effacement · Paysage</div>
+        <div class="serie-name">Absens · Territoires</div>
+        <div class="serie-count">Collodion · Paysage de recherche</div>
+      </div>
+    </div>
+
+    <!-- Paysage Bretagne -->
+    <div class="serie-card">
+      <img class="serie-img" src="landes.jpg" alt="Landes · Bretagne">
+      <div class="serie-card-overlay"></div>
+      <span class="serie-badge commercial">Paysage · Bretagne</span>
+      <div class="serie-info">
+        <div class="serie-label">Territoires · Bretagne</div>
+        <div class="serie-name">Landes &amp; Cieux</div>
+        <div class="serie-count">Argentique · Plein air</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALERIES ───────────────────────────────────────────────── -->
+
+<!-- Galerie Portraits -->
+<div class="gallery-section" id="galerie-portraits">
+  <div class="container">
+    <div class="gallery-header reveal">
+      <div>
+        <div class="section-label">Galerie · Présences</div>
+        <h3 style="font-size:1.8rem; font-style:italic; font-weight:300; color:var(--blanc-cire); margin-top:0.5rem;">Portraits</h3>
+      </div>
+      <span style="font-family:var(--font-mono); font-size:0.52rem; letter-spacing:0.2em; color:var(--gris-argent); text-transform:uppercase;">Ferrotype · Ambrotype</span>
+    </div>
+    <!-- 
+      AJOUTER VOS IMAGES ICI
+      Créez un dossier "portrait/" à côté de index.html
+      Nommez vos images 01.jpg, 02.jpg, etc.
+      Copiez et collez autant de blocs <div> que vous avez d'images
+    -->
+    <div class="gallery-grid reveal" data-gallery="portraits">
+      <div class="gallery-thumb" data-caption="Portrait · 01">
+        <img src="portrait/01.jpg" alt="Portrait 01">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Portrait · 02">
+        <img src="portrait/02.jpg" alt="Portrait 02">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Portrait · 03">
+        <img src="portrait/03.jpg" alt="Portrait 03">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Portrait · 04">
+        <img src="portrait/04.jpg" alt="Portrait 04">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Portrait · 05">
+        <img src="portrait/05.jpg" alt="Portrait 05">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <!-- Ajoutez vos images : dupliquez un bloc ci-dessus, changez 03 → 04, etc. -->
+    </div>
+  </div>
+</div>
+
+<!-- Galerie Recherche & Art -->
+<div class="gallery-section" id="galerie-recherche" style="background:var(--noir);">
+  <div class="container">
+    <div class="gallery-header reveal">
+      <div>
+        <div class="section-label">Galerie · Effacement</div>
+        <h3 style="font-size:1.8rem; font-style:italic; font-weight:300; color:var(--blanc-cire); margin-top:0.5rem;">Recherche &amp; Art</h3>
+      </div>
+      <span style="font-family:var(--font-mono); font-size:0.52rem; letter-spacing:0.2em; color:var(--gris-argent); text-transform:uppercase;">Collectors · Institutions</span>
+    </div>
+    <div class="gallery-grid reveal" data-gallery="recherche">
+      <div class="gallery-thumb" data-caption="Bouche XX2 — Série Absens">
+        <img src="recherche/01.jpg" alt="Effacement 01">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/02.jpg" alt="Effacement 02">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/03.jpg" alt="Effacement 03">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/04.jpg" alt="Effacement 04">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/05.jpg" alt="Effacement 05">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/06.jpg" alt="Effacement 06">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/07.jpg" alt="Effacement 07">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/08.jpg" alt="Effacement 08">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/09.jpg" alt="Effacement 09">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/10.jpg" alt="Effacement 10">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/11.jpg" alt="Effacement 11">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/12.jpg" alt="Effacement 12">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Montana — Absens Territoires">
+        <img src="recherche/13.jpg" alt="Effacement 13">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <!-- Ajoutez vos images : dupliquez un bloc, changez 02 → 03, etc. -->
+    </div>
+  </div>
+</div>
+
+<!-- Galerie Paysage -->
+<div class="gallery-section" id="galerie-paysage">
+  <div class="container">
+    <div class="gallery-header reveal">
+      <div>
+        <div class="section-label">Galerie · Territoires</div>
+        <h3 style="font-size:1.8rem; font-style:italic; font-weight:300; color:var(--blanc-cire); margin-top:0.5rem;">Paysages · Bretagne</h3>
+      </div>
+      <span style="font-family:var(--font-mono); font-size:0.52rem; letter-spacing:0.2em; color:var(--gris-argent); text-transform:uppercase;">Argentique · Plein air</span>
+    </div>
+    <div class="gallery-grid reveal" data-gallery="paysage">
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/01.jpg" alt="Paysage 01">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/02.jpg" alt="Paysage 02">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/03.jpg" alt="Paysage 03">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/04.jpg" alt="Paysage 04">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/05.jpg" alt="Paysage 05">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/06.jpg" alt="Paysage 06">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/07.jpg" alt="Paysage 07">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/08.jpg" alt="Paysage 08">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/09.jpg" alt="Paysage 09">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/10.jpg" alt="Paysage 10">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/11.jpg" alt="Paysage 11">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <div class="gallery-thumb" data-caption="Landes — Bretagne">
+        <img src="paysage/12.jpg" alt="Paysage 12">
+        <svg class="gallery-thumb-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,232,216,0.9)" stroke-width="1"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </div>
+      <!-- Ajoutez vos images : dupliquez un bloc, changez 01 → 02, etc. -->
+    </div>
+  </div>
+</div>
+
+<!-- ── SÉANCES · PORTRAIT ─────────────────────────────────────── -->
+<section id="seances">
+  <div class="container">
+    <div class="section-label" data-i18n="label-seances">Séances · Portrait</div>
+    <h2 class="section-title reveal" data-i18n="seances-title">Une séance,<br>une plaque, un lieu</h2>
+
+    <p class="tarifs-intro reveal" data-i18n="seances-intro">
+      Des séances de portrait en extérieur, en Bretagne. Vous choisissez le lieu — une rue, une cour, une lande, une côte. Je choisis la lumière. La plaque est réalisée sur place et repart avec vous le jour même.
+    </p>
+
+    <div class="tarifs-grid reveal">
+      <!-- Ferrotype -->
+      <div class="tarif-card">
+        <div class="tarif-badge" data-i18n="seance1-badge">Portrait · Plein air</div>
+        <div class="tarif-technique" data-i18n="seance1-tech">Séance Ferrotype</div>
+        <div class="tarif-format">Plaque métal noirci · 9×12 cm</div>
+        <div class="tarif-prix"><sup>€</sup>120</div>
+        <div class="tarif-prix-note" data-i18n="seance-note-pp">par personne · demi-journée</div>
+        <ul class="tarif-includes">
+          <li data-i18n="seance1-inc1">Repérage et choix du lieu ensemble</li>
+          <li data-i18n="seance1-inc2">Prise de vue au collodion sur plaque métal</li>
+          <li data-i18n="seance1-inc3">Développement et fixation sur site</li>
+          <li data-i18n="seance1-inc4">Vernissage · Plaque remise le jour même</li>
+          <li data-i18n="seance1-inc5">1 à 3 plaques selon la lumière</li>
+        </ul>
+      </div>
+
+      <!-- Pack -->
+      <div class="tarif-card featured">
+        <div class="tarif-badge" data-i18n="seance2-badge">★ Séance complète</div>
+        <div class="tarif-technique" data-i18n="seance2-tech">Ferrotype + Cyanotype</div>
+        <div class="tarif-format">Plaque métal + tirage coton · Journée</div>
+        <div class="tarif-prix"><sup>€</sup>160</div>
+        <div class="tarif-prix-note" data-i18n="seance-note-jour">par personne · journée</div>
+        <ul class="tarif-includes">
+          <li data-i18n="seance2-inc1">Matin : séance ferrotype en extérieur</li>
+          <li data-i18n="seance2-inc2">Après-midi : tirage cyanotype sur coton</li>
+          <li data-i18n="seance2-inc3">Plaque + tirage à emporter</li>
+          <li data-i18n="seance2-inc4">Pause déjeuner sur le site</li>
+          <li data-i18n="seance2-inc5">Notes sur le procédé offertes</li>
+        </ul>
+      </div>
+
+      <!-- Cyanotype -->
+      <div class="tarif-card">
+        <div class="tarif-badge" data-i18n="seance3-badge">Tirage · Contact</div>
+        <div class="tarif-technique" data-i18n="seance3-tech">Cyanotype</div>
+        <div class="tarif-format">Coton · Papier · Format libre</div>
+        <div class="tarif-prix"><sup>€</sup>50</div>
+        <div class="tarif-prix-note" data-i18n="seance-note-ap">par tirage · après-midi</div>
+        <ul class="tarif-includes">
+          <li data-i18n="seance3-inc1">À partir d'un négatif fourni ou personnel</li>
+          <li data-i18n="seance3-inc2">Émulsion aux sels de fer sur coton</li>
+          <li data-i18n="seance3-inc3">Exposition UV et révélation</li>
+          <li data-i18n="seance3-inc4">Tirage à emporter</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="paiement-block reveal">
+      <div class="paiement-icons">
+        <span class="paiement-icon">Nickel</span>
+        <span class="paiement-icon">SumUp</span>
+        <span class="paiement-icon">Espèces</span>
+      </div>
+      <p class="paiement-text" data-i18n="paiement-text">
+        Règlement par QR code Nickel, terminal SumUp (CB), ou espèces. Acompte de 30 % à la réservation. Annulation sans frais jusqu'à 72h avant.
+      </p>
+    </div>
+
+    <p class="tarif-note" data-i18n="seances-note-gen">
+      Séances en Bretagne — Rennes, côtes, landes, sites mégalithiques. Déplacement possible sur demande. Sur réservation uniquement, 1 à 3 personnes.
+    </p>
+  </div>
+</section>
+
+<!-- ── ATELIERS · BIENTÔT ─────────────────────────────────────── -->
+<section id="ateliers" style="background: var(--noir); border-top: 1px solid rgba(184,150,90,0.08);">
+  <div class="container">
+    <div class="section-label" data-i18n="label-ateliers">Ateliers · En préparation</div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start;">
+
+      <div class="reveal">
+        <h2 class="section-title" data-i18n="ateliers-title">Ateliers<br>résidentiels</h2>
+        <div class="rule-thin"></div>
+        <p style="font-size:1.05rem; color:var(--sepia); line-height:1.75; margin-bottom:1.2rem;" data-i18n="ateliers-p1">
+          Des sessions de deux à trois jours en immersion complète — collodion humide de A à Z, en petit groupe, dans un lieu choisi pour sa qualité de lumière et de silence.
+        </p>
+        <p style="font-size:1.05rem; color:var(--sepia); line-height:1.75; margin-bottom:1.2rem;" data-i18n="ateliers-p2">
+          Hébergement sur place pour les participants venant de loin. Programme, tarifs et dates — en cours de construction.
+        </p>
+        <p style="font-size:0.88rem; color:var(--gris-argent); line-height:1.65; font-style:italic;" data-i18n="ateliers-p3">
+          Si ce projet vous intéresse, laissez vos coordonnées — vous serez informé·e en priorité à l'ouverture des inscriptions.
+        </p>
+      </div>
+
+      <!-- Formulaire liste d'attente -->
+      <div class="reveal" style="padding-top:0.5rem;">
+        <div style="font-family:var(--font-mono); font-size:0.55rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--or); margin-bottom:2rem;" data-i18n="ateliers-form-label">Liste d'intérêt</div>
+
+        <div class="contact-form">
+          <div class="form-group">
+            <label class="form-label" data-i18n="form-nom">Nom</label>
+            <input type="text" class="form-input" data-i18n-placeholder="form-nom-ph" placeholder="Votre nom">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" placeholder="votre@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="form-provenance">D'où venez-vous ?</label>
+            <input type="text" class="form-input" data-i18n-placeholder="form-provenance-ph" placeholder="Ville, pays…">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="form-interet">Ce qui vous attire</label>
+            <textarea class="form-textarea" data-i18n-placeholder="form-interet-ph" placeholder="Le collodion, le portrait, le paysage…" style="height:80px;"></textarea>
+          </div>
+          <button class="form-submit" data-i18n="form-inscrire">Me tenir informé·e</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CARNETS / BLOG ─────────────────────────────────────────── -->
+<section id="carnets">
+  <div class="container">
+    <div class="section-label" data-i18n="label-carnets">Carnets</div>
+    <h2 class="section-title reveal" data-i18n="carnets-title">Réflexions,<br>récits, traces</h2>
+    <p class="carnets-intro reveal" data-i18n="carnets-intro">
+      Un espace de texte — narration d'atelier, réflexion sur le temps photographique, histoire technique, notes de terrain.
+    </p>
+  </div>
+
+  <div class="container">
+    <div class="carnets-grid reveal">
+      <!-- Article principal -->
+      <a href="carnets/vaccari-inconscient-technologique.html" class="carnet-item">
+        <div class="carnet-date">Mai 2025</div>
+        <div class="carnet-category">Lecture</div>
+        <h3 class="carnet-title">La photographie et l'inconscient technologique — Franco Vaccari</h3>
+        <p class="carnet-excerpt">
+          Ce que l'appareil produit malgré lui. Une lecture de Vaccari depuis la pratique du collodion — et ce que le retour au XIXe siècle déplace dans sa pensée, jusqu'à la question de l'image générée par IA.
+        </p>
+        <span class="carnet-lire">Lire</span>
+      </a>
+
+      <!-- Articles secondaires — à compléter au fil de l'écriture -->
+      <div class="carnet-item side">
+        <a href="#" class="carnet-sub" style="opacity:0.5; pointer-events:none;">
+          <div class="carnet-date">À venir</div>
+          <div class="carnet-category">Réflexion</div>
+          <h3 class="carnet-title">Prochain article</h3>
+          <p class="carnet-excerpt">En préparation.</p>
+        </a>
+        <a href="#" class="carnet-sub" style="opacity:0.5; pointer-events:none;">
+          <div class="carnet-date">À venir</div>
+          <div class="carnet-category">Analyse</div>
+          <h3 class="carnet-title">Prochain article</h3>
+          <p class="carnet-excerpt">En préparation.</p>
+        </a>
+      </div>
+    </div>
+
+    <div class="carnets-cta reveal">
+      <a href="#" class="btn-outline" data-i18n="carnets-tous">Tous les carnets</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ──────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label" data-i18n="label-contact">Contact &amp; réservation</div>
+    <div class="contact-grid">
+      <div class="contact-text reveal">
+        <h2 class="section-title" data-i18n="contact-title">Réserver<br>un atelier</h2>
+        <div class="rule-thin"></div>
+        <p data-i18n="contact-p1">Pour les ateliers, précisez votre niveau (aucun prérequis n'est nécessaire), la technique souhaitée et vos disponibilités.</p>
+        <p data-i18n="contact-p2">Je réponds dans les 48 heures. Séances sur confirmation et acompte.</p>
+
+        <div class="contact-links">
+          <a href="mailto:contact@example.com" class="contact-link">
+            <span class="contact-link-label">Email</span>
+            <span class="contact-link-value">votre@email.com</span>
+          </a>
+          <a href="#" class="contact-link">
+            <span class="contact-link-label" data-i18n="contact-localisation">Localisation</span>
+            <span class="contact-link-value">Rennes, Bretagne — Ille-et-Vilaine</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-form reveal">
+        <div class="form-group">
+          <label class="form-label" data-i18n="form-nom">Nom</label>
+          <input type="text" class="form-input" placeholder="Votre nom">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="votre@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="form-atelier">Atelier souhaité</label>
+          <input type="text" class="form-input" data-i18n-placeholder="form-atelier-ph" placeholder="Ferrotype, cyanotype, ou pack…">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="form-message">Message</label>
+          <textarea class="form-textarea" data-i18n-placeholder="form-message-ph" placeholder="Votre message…"></textarea>
+        </div>
+        <button class="form-submit" data-i18n="form-envoyer">Envoyer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────────────── -->
+<footer>
+  <span class="footer-mono">© 2025 Patrice Coudert · Bretagne, France</span>
+  <span class="footer-greek">Οὖτις — personne</span>
+  <span class="footer-mono" data-i18n="footer-droits">Tous droits réservés · Photographies au collodion</span>
+</footer>
+
+<!-- ── JAVASCRIPT ────────────────────────────────────────────── -->
+<script>
+// ── Mode DYS ─────────────────────────────────────────────────
+const dysBtn = document.getElementById('dysBtn');
+let dysActive = false;
+
+function toggleDys() {
+  dysActive = !dysActive;
+  document.body.classList.toggle('dys-mode', dysActive);
+  dysBtn.classList.toggle('active', dysActive);
+  dysBtn.title = dysActive ? 'Désactiver le mode lecture' : 'Mode lecture accessible';
+  // Mémoriser le choix pour la session
+  sessionStorage.setItem('dys', dysActive ? '1' : '0');
+}
+
+// Restaurer le choix si l'utilisateur navigue entre pages
+if (sessionStorage.getItem('dys') === '1') {
+  dysActive = true;
+  document.body.classList.add('dys-mode');
+  dysBtn.classList.add('active');
+}
+
+// ── Transition cyanotype entre sections ───────────────────────
+const cyano = document.getElementById('cyanoOverlay');
+let lastSection = null;
+let cyanoTimeout;
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && entry.target !== lastSection) {
+      lastSection = entry.target;
+      // Flash cyanotype
+      clearTimeout(cyanoTimeout);
+      cyano.classList.add('flash');
+      cyanoTimeout = setTimeout(() => cyano.classList.remove('flash'), 700);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('section, .gallery-section').forEach(s => {
+  sectionObserver.observe(s);
+});
+
+// ── Lightbox ──────────────────────────────────────────────────
+const lightbox  = document.getElementById('lightbox');
+const lbImg     = document.getElementById('lbImg');
+const lbCaption = document.getElementById('lbCaption');
+const lbCounter = document.getElementById('lbCounter');
+const lbClose   = document.getElementById('lbClose');
+const lbPrev    = document.getElementById('lbPrev');
+const lbNext    = document.getElementById('lbNext');
+
+let lbImages = [];   // [{src, caption}]
+let lbIndex  = 0;
+
+function openLightbox(images, startIndex) {
+  lbImages = images;
+  lbIndex  = startIndex;
+  renderLbImage(false);
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderLbImage(animate) {
+  const { src, caption } = lbImages[lbIndex];
+  if (animate) {
+    lbImg.classList.add('fading');
+    setTimeout(() => {
+      lbImg.src = src;
+      lbImg.alt = caption || '';
+      lbCaption.textContent = caption || '';
+      lbCounter.textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+      lbImg.classList.remove('fading');
+    }, 300);
+  } else {
+    lbImg.src = src;
+    lbImg.alt = caption || '';
+    lbCaption.textContent = caption || '';
+    lbCounter.textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+  }
+}
+
+function lbGoNext() {
+  lbIndex = (lbIndex + 1) % lbImages.length;
+  renderLbImage(true);
+}
+function lbGoPrev() {
+  lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+  renderLbImage(true);
+}
+
+// Clic sur une vignette
+document.querySelectorAll('.gallery-grid').forEach(grid => {
+  const thumbs = grid.querySelectorAll('.gallery-thumb');
+  thumbs.forEach((thumb, i) => {
+    thumb.addEventListener('click', () => {
+      // Collecter toutes les images de cette galerie
+      const images = Array.from(thumbs).map(t => ({
+        src:     t.querySelector('img').src,
+        caption: t.dataset.caption || ''
+      }));
+      openLightbox(images, i);
+    });
+  });
+});
+
+// Contrôles lightbox
+lbClose.addEventListener('click', closeLightbox);
+lbNext.addEventListener('click', lbGoNext);
+lbPrev.addEventListener('click', lbGoPrev);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape')      closeLightbox();
+  if (e.key === 'ArrowRight')  lbGoNext();
+  if (e.key === 'ArrowLeft')   lbGoPrev();
+});
+
+// ── Portrait fantôme ──────────────────────────────────────────
+const ghost = document.getElementById('ghostPortrait');
+const ghostVignette = ghost.querySelector('.ghost-vignette');
+
+// Zone d'activation : 28% autour du centre de la fenêtre
+const THRESHOLD = 0.28;
+let ghostVisible = false;
+let rafGhost;
+
+function updateGhost(x, y) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const dx = Math.abs(x - cx) / window.innerWidth;
+  const dy = Math.abs(y - cy) / window.innerHeight;
+
+  const inZone = dx < THRESHOLD && dy < THRESHOLD;
+
+  if (inZone !== ghostVisible) {
+    ghostVisible = inZone;
+    ghost.classList.toggle('visible', inZone);
+  }
+
+  if (inZone) {
+    // Le masque radial suit légèrement le curseur
+    const gx = (x / window.innerWidth * 100).toFixed(1);
+    const gy = (y / window.innerHeight * 100).toFixed(1);
+    ghost.style.setProperty('--gx', gx + '%');
+    ghost.style.setProperty('--gy', gy + '%');
+    ghostVignette.style.background = `radial-gradient(ellipse 55% 65% at ${gx}% ${gy}%,
+      transparent 0%,
+      rgba(10,9,6,0.55) 55%,
+      rgba(10,9,6,0.88) 80%,
+      rgba(10,9,6,0.97) 100%)`;
+  }
+}
+
+document.addEventListener('mousemove', e => {
+  cancelAnimationFrame(rafGhost);
+  rafGhost = requestAnimationFrame(() => updateGhost(e.clientX, e.clientY));
+});
+
+// Disparaît aussi quand la souris quitte la fenêtre
+document.addEventListener('mouseleave', () => {
+  ghostVisible = false;
+  ghost.classList.remove('visible');
+});
+
+// ── Curseur personnalisé ──────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// ── Navigation scroll ─────────────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── Hero load animation ───────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('hero').classList.add('loaded');
+});
+
+// ── Reveal on scroll ──────────────────────────────────────────
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 120);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+// ── Internationalisation ──────────────────────────────────────
+const i18n = {
+  fr: {
+    'nav-title': 'Patrice Coudert',
+    'nav-sub': 'Photographie argentique · Bretagne',
+    'nav-demarche': 'Démarche',
+    'nav-series': 'Séries',
+    'nav-seances': 'Séances',
+    'nav-ateliers': 'Ateliers',
+    'nav-carnets': 'Carnets',
+    'nav-contact': 'Contact',
+    'hero-overline': 'Collodion humide · Bretagne',
+    'hero-series': '— série <em>Absens</em>',
+    'hero-subtitle': 'Photographies au collodion · Plaques de verre & métal',
+    'hero-desc': 'Des portraits qui échappent à la reconnaissance. Une pratique photographique qui convoque le temps long du XIXe siècle pour interroger la présence et l\'absence dans le contemporain.',
+    'hero-cta': 'Découvrir la démarche',
+    'scroll': 'Défiler',
+    'label-demarche': 'Démarche',
+    'demarche-title': 'Une photographie\ndu temps retrouvé',
+    'demarche-p1': 'Le collodion humide impose une lenteur incompatible avec notre époque — <strong>trois à huit minutes</strong> de préparation pour une plaque qui ne tolère ni hâte ni distraction. C\'est précisément cette contrainte qui m\'intéresse : elle restaure à l\'acte photographique sa dimension rituelle.',
+    'demarche-p2': 'Mes séries explorent la tension entre <strong>présence et anonymat</strong>, entre la trace indicielle du sujet et sa dissolution dans le fond sombre. La matière elle-même — collodion, nitrate d\'argent, vernis — participe à la signification de chaque image.',
+    'demarche-p3': 'Le paysage breton est un terrain d\'expérimentation complémentaire : côtes, landes, mégalithes. Des géographies qui portent aussi leur propre temporalité longue.',
+    'tech1-name': 'Ferrotype',
+    'tech1-desc': 'Plaque de métal noirci au collodion. Technique d\'introduction au procédé, robuste et directement manipulable. Phase 1 des ateliers.',
+    'tech2-name': 'Ambrotype',
+    'tech2-desc': 'Négatif sur verre renversé en positif par un fond sombre. La transparence du support crée une profondeur particulière, lunaire.',
+    'tech3-name': 'Cyanotype',
+    'tech3-desc': 'Procédé aux sels de fer. Bleu prussien sur coton ou papier. Permet une approche accessible et expérimentale du tirage contact.',
+    'tech4-name': 'Laboratoire nomade',
+    'tech4-desc': 'Coffre de voyage 1890 reconverti en chambre noire portable. Prises de vue en extérieur sur les sites de Bretagne.',
+    'label-series': 'Séries photographiques',
+    'series-title': 'Corpus en cours',
+    'label-seances': 'Séances · Portrait',
+    'seances-title': 'Une séance,\nune plaque, un lieu',
+    'seances-intro': 'Des séances de portrait en extérieur, en Bretagne. Vous choisissez le lieu — une rue, une cour, une lande, une côte. Je choisis la lumière. La plaque est réalisée sur place et repart avec vous le jour même.',
+    'seance1-badge': 'Portrait · Plein air',
+    'seance1-tech': 'Séance Ferrotype',
+    'seance-note-pp': 'par personne · demi-journée',
+    'seance1-inc1': 'Repérage et choix du lieu ensemble',
+    'seance1-inc2': 'Prise de vue au collodion sur plaque métal',
+    'seance1-inc3': 'Développement et fixation sur site',
+    'seance1-inc4': 'Vernissage · Plaque remise le jour même',
+    'seance1-inc5': '1 à 3 plaques selon la lumière',
+    'seance2-badge': '★ Séance complète',
+    'seance2-tech': 'Ferrotype + Cyanotype',
+    'seance-note-jour': 'par personne · journée',
+    'seance2-inc1': 'Matin : séance ferrotype en extérieur',
+    'seance2-inc2': 'Après-midi : tirage cyanotype sur coton',
+    'seance2-inc3': 'Plaque + tirage à emporter',
+    'seance2-inc4': 'Pause déjeuner sur le site',
+    'seance2-inc5': 'Notes sur le procédé offertes',
+    'seance3-badge': 'Tirage · Contact',
+    'seance3-tech': 'Cyanotype',
+    'seance-note-ap': 'par tirage · après-midi',
+    'seance3-inc1': 'À partir d\'un négatif fourni ou personnel',
+    'seance3-inc2': 'Émulsion aux sels de fer sur coton',
+    'seance3-inc3': 'Exposition UV et révélation',
+    'seance3-inc4': 'Tirage à emporter',
+    'paiement-text': 'Règlement par QR code Nickel, terminal SumUp (CB), ou espèces. Acompte de 30 % à la réservation. Annulation sans frais jusqu\'à 72h avant.',
+    'seances-note-gen': 'Séances en Bretagne — Rennes, côtes, landes, sites mégalithiques. Déplacement possible sur demande. Sur réservation uniquement, 1 à 3 personnes.',
+    'label-ateliers': 'Ateliers · En préparation',
+    'ateliers-title': 'Ateliers\nrésidentiels',
+    'ateliers-p1': 'Des sessions de deux à trois jours en immersion complète — collodion humide de A à Z, en petit groupe, dans un lieu choisi pour sa qualité de lumière et de silence.',
+    'ateliers-p2': 'Hébergement sur place pour les participants venant de loin. Programme, tarifs et dates — en cours de construction.',
+    'ateliers-p3': 'Si ce projet vous intéresse, laissez vos coordonnées — vous serez informé·e en priorité à l\'ouverture des inscriptions.',
+    'ateliers-form-label': 'Liste d\'intérêt',
+    'form-provenance': 'D\'où venez-vous ?',
+    'form-provenance-ph': 'Ville, pays…',
+    'form-interet': 'Ce qui vous attire',
+    'form-interet-ph': 'Le collodion, le portrait, le paysage…',
+    'form-inscrire': 'Me tenir informé·e',
+    'label-carnets': 'Carnets',
+    'carnets-title': 'Réflexions,\nrécits, traces',
+    'carnets-intro': 'Un espace de texte — narration d\'atelier, réflexion sur le temps photographique, histoire technique, notes de terrain.',
+    'cat-reflexion': 'Réflexion',
+    'post1-title': 'L\'indiciel et le digital : ce que la plaque de verre résiste à l\'algorithme',
+    'post1-excerpt': 'La photographie analogique est une trace physique — un contact entre la lumière et la matière sensible. Le numérique est une interprétation statistique d\'un événement optique. Ce n\'est pas la même chose, et il s\'agit de penser ce que cette différence engage pour le portrait.',
+    'lire': 'Lire',
+    'cat-terrain': 'Terrain',
+    'post2-title': 'Le coffre-laboratoire à Brocéliande',
+    'post2-excerpt': 'Notes de la première session de plein air avec le darkbox nomade.',
+    'cat-histoire': 'Histoire',
+    'post3-title': 'Archer, 1851 : quand le collodion a changé le portrait',
+    'post3-excerpt': 'Retour sur l\'invention qui a démocratisé — et transformé — la pratique photographique du XIXe siècle.',
+    'carnets-tous': 'Tous les carnets',
+    'label-contact': 'Contact & réservation',
+    'contact-title': 'Réserver\nun atelier',
+    'contact-p1': 'Pour les ateliers, précisez votre niveau (aucun prérequis n\'est nécessaire), la technique souhaitée et vos disponibilités.',
+    'contact-p2': 'Je réponds dans les 48 heures. Séances sur confirmation et acompte.',
+    'contact-localisation': 'Localisation',
+    'form-nom': 'Nom',
+    'form-atelier': 'Atelier souhaité',
+    'form-atelier-ph': 'Ferrotype, cyanotype, ou pack…',
+    'form-message': 'Message',
+    'form-message-ph': 'Votre message…',
+    'form-envoyer': 'Envoyer',
+    'footer-droits': 'Tous droits réservés · Photographies au collodion',
+  },
+
+  en: {
+    'nav-title': 'Patrice Coudert',
+    'nav-sub': 'Analog photography · Brittany',
+    'nav-demarche': 'Approach',
+    'nav-series': 'Series',
+    'nav-seances': 'Sessions',
+    'nav-ateliers': 'Workshops',
+    'nav-carnets': 'Notebooks',
+    'nav-contact': 'Contact',
+    'hero-overline': 'Wet collodion · Brittany, France',
+    'hero-series': '— series <em>Absens</em>',
+    'hero-subtitle': 'Collodion photography · Glass & metal plates',
+    'hero-desc': 'Portraits that elude recognition. A photographic practice that draws on the slow time of the 19th century to question presence and absence in the contemporary.',
+    'hero-cta': 'Discover the approach',
+    'scroll': 'Scroll',
+    'label-demarche': 'Approach',
+    'demarche-title': 'Photography\nof time regained',
+    'demarche-p1': 'Wet collodion demands a slowness incompatible with our era — <strong>three to eight minutes</strong> of preparation for a plate that tolerates neither haste nor distraction. This is precisely the constraint that interests me: it restores photography to its ritual dimension.',
+    'demarche-p2': 'My series explore the tension between <strong>presence and anonymity</strong>, between the indexical trace of the subject and its dissolution into the dark ground. The material itself — collodion, silver nitrate, varnish — participates in the meaning of each image.',
+    'demarche-p3': 'The Breton landscape is a complementary field of experimentation: coastlines, moors, megaliths — geographies that carry their own deep temporality.',
+    'tech1-name': 'Tintype (Ferrotype)',
+    'tech1-desc': 'Blackened metal plate coated with collodion. An introductory technique, robust and directly handleable. Phase 1 of workshops.',
+    'tech2-name': 'Ambrotype',
+    'tech2-desc': 'Glass negative reversed into a positive by a dark backing. The transparency of the support creates a unique, lunar depth.',
+    'tech3-name': 'Cyanotype',
+    'tech3-desc': 'Iron salt process. Prussian blue on cotton or paper. An accessible and experimental approach to contact printing.',
+    'tech4-name': 'Nomadic laboratory',
+    'tech4-desc': '1890 travel trunk converted into a portable darkroom. Outdoor shooting on Brittany sites.',
+    'label-series': 'Photography series',
+    'series-title': 'Ongoing corpus',
+    'label-ateliers': 'Workshops & rates',
+    'ateliers-title': 'Sharing\nthe process',
+    'ateliers-intro': 'Small-group workshops (maximum 3 people) in Brittany. Each session includes the complete process end-to-end — plate preparation, exposure, development, varnishing.',
+    'tarif1-badge': 'Phase 1 · Introduction',
+    'tarif1-tech': 'Tintype',
+    'tarif-note-pp': 'per person · half day',
+    'tarif1-inc1': 'Collodion preparation and pouring',
+    'tarif1-inc2': 'Silver nitrate sensitisation',
+    'tarif1-inc3': 'Exposure in natural light',
+    'tarif1-inc4': 'Development and fixing',
+    'tarif1-inc5': 'Varnishing and plate handover',
+    'tarif2-badge': '★ Full package',
+    'tarif2-tech': 'Tintype + Cyanotype',
+    'tarif-note-jour': 'per person · full day',
+    'tarif2-inc1': 'Morning: tintype (metal plate)',
+    'tarif2-inc2': 'Afternoon: cyanotype on cotton',
+    'tarif2-inc3': 'Shared lunch included',
+    'tarif2-inc4': 'Set of prints to take home',
+    'tarif2-inc5': 'Access to reference documents',
+    'tarif3-badge': 'Gentle entry',
+    'tarif3-tech': 'Cyanotype',
+    'tarif-note-ap': 'per person · afternoon',
+    'tarif3-inc1': 'Emulsion preparation (iron salts)',
+    'tarif3-inc2': 'UV exposure on provided negatives',
+    'tarif3-inc3': 'Water development and drying',
+    'tarif3-inc4': 'Prints to take home',
+    'paiement-text': 'Payment by Nickel QR code, SumUp terminal (card), or cash. 30% deposit on booking. Free cancellation up to 72 hours before.',
+    'tarif-note-gen': 'Workshops held in Brittany (Rennes area) or at outdoor sites for landscape series. Groups of 1–3 people. By reservation.',
+    'label-carnets': 'Notebooks',
+    'carnets-title': 'Reflections,\nnarratives, traces',
+    'carnets-intro': 'A space for text — workshop narratives, reflection on photographic time, technical history, field notes.',
+    'cat-reflexion': 'Reflection',
+    'post1-title': 'The indexical and the digital: what the glass plate resists in the algorithm',
+    'post1-excerpt': 'Analog photography is a physical trace — contact between light and sensitive matter. Digital is a statistical interpretation of an optical event. These are not the same, and it is worth thinking through what this difference entails for the portrait.',
+    'lire': 'Read',
+    'cat-terrain': 'Field',
+    'post2-title': 'The laboratory-trunk in Brocéliande',
+    'post2-excerpt': 'Notes from the first outdoor session with the nomadic darkbox.',
+    'cat-histoire': 'History',
+    'post3-title': 'Archer, 1851: when collodion changed the portrait',
+    'post3-excerpt': 'On the invention that democratised — and transformed — 19th-century photographic practice.',
+    'carnets-tous': 'All notebooks',
+    'label-contact': 'Contact & booking',
+    'contact-title': 'Book\na workshop',
+    'contact-p1': 'For workshops, please specify your level (no prerequisites needed), the technique you would like, and your availability.',
+    'contact-p2': 'I reply within 48 hours. Sessions confirmed upon deposit.',
+    'contact-localisation': 'Location',
+    'form-nom': 'Name',
+    'form-atelier': 'Desired workshop',
+    'form-atelier-ph': 'Tintype, cyanotype, or package…',
+    'form-message': 'Message',
+    'form-message-ph': 'Your message…',
+    'form-envoyer': 'Send',
+    'footer-droits': 'All rights reserved · Collodion photography',
+  },
+
+  es: {
+    'nav-title': 'Patrice Coudert',
+    'nav-sub': 'Fotografía analógica · Bretaña',
+    'nav-demarche': 'Enfoque',
+    'nav-series': 'Series',
+    'nav-seances': 'Sesiones',
+    'nav-ateliers': 'Talleres',
+    'nav-carnets': 'Cuadernos',
+    'nav-contact': 'Contacto',
+    'hero-overline': 'Colodión húmedo · Bretaña, Francia',
+    'hero-series': '— serie <em>Absens</em>',
+    'hero-subtitle': 'Fotografías al colodión · Placas de vidrio y metal',
+    'hero-desc': 'Retratos que escapan al reconocimiento. Una práctica fotográfica que convoca el tiempo largo del siglo XIX para interrogar la presencia y la ausencia en lo contemporáneo.',
+    'hero-cta': 'Descubrir el enfoque',
+    'scroll': 'Desplazar',
+    'label-demarche': 'Enfoque',
+    'demarche-title': 'Una fotografía\ndel tiempo recobrado',
+    'demarche-p1': 'El colodión húmedo impone una lentitud incompatible con nuestra época — <strong>tres a ocho minutos</strong> de preparación para una placa que no tolera ni la prisa ni la distracción. Es precisamente esta restricción la que me interesa: le devuelve al acto fotográfico su dimensión ritual.',
+    'demarche-p2': 'Mis series exploran la tensión entre <strong>presencia y anonimato</strong>, entre la huella indicial del sujeto y su disolución en el fondo oscuro. La materia misma — colodión, nitrato de plata, barniz — participa en el significado de cada imagen.',
+    'demarche-p3': 'El paisaje bretón es un terreno de experimentación complementario: costas, páramos, megalitos. Geografías que también portan su propia temporalidad larga.',
+    'tech1-name': 'Ferrotipo',
+    'tech1-desc': 'Placa de metal ennegrecido con colodión. Técnica de introducción al proceso, robusta y directamente manipulable. Fase 1 de los talleres.',
+    'tech2-name': 'Ambrotipia',
+    'tech2-desc': 'Negativo sobre vidrio invertido en positivo por un fondo oscuro. La transparencia del soporte crea una profundidad particular, lunar.',
+    'tech3-name': 'Cianotipo',
+    'tech3-desc': 'Proceso con sales de hierro. Azul de Prusia sobre algodón o papel. Permite un enfoque accesible y experimental del tiraje por contacto.',
+    'tech4-name': 'Laboratorio nómada',
+    'tech4-desc': 'Baúl de viaje de 1890 reconvertido en cuarto oscuro portátil. Tomas en exteriores en los sitios de Bretaña.',
+    'label-series': 'Series fotográficas',
+    'series-title': 'Corpus en curso',
+    'label-ateliers': 'Talleres & tarifas',
+    'ateliers-title': 'Compartir\nel proceso',
+    'ateliers-intro': 'Talleres en grupos pequeños (máximo 3 personas), en Bretaña. Cada sesión incluye la manipulación completa de principio a fin — preparación de la placa, exposición, revelado, barnizado.',
+    'tarif1-badge': 'Fase 1 · Iniciación',
+    'tarif1-tech': 'Ferrotipo',
+    'tarif-note-pp': 'por persona · media jornada',
+    'tarif1-inc1': 'Preparación y vertido del colodión',
+    'tarif1-inc2': 'Sensibilización al nitrato de plata',
+    'tarif1-inc3': 'Toma en luz natural',
+    'tarif1-inc4': 'Revelado y fijación',
+    'tarif1-inc5': 'Barnizado y entrega de la placa',
+    'tarif2-badge': '★ Pack completo',
+    'tarif2-tech': 'Ferrotipo + Cianotipo',
+    'tarif-note-jour': 'por persona · jornada completa',
+    'tarif2-inc1': 'Mañana: ferrotipo (placa metálica)',
+    'tarif2-inc2': 'Tarde: cianotipo sobre algodón',
+    'tarif2-inc3': 'Almuerzo compartido incluido',
+    'tarif2-inc4': 'Conjunto de tirajes para llevar',
+    'tarif2-inc5': 'Acceso a documentos de referencia',
+    'tarif3-badge': 'Entrada suave',
+    'tarif3-tech': 'Cianotipo',
+    'tarif-note-ap': 'por persona · tarde',
+    'tarif3-inc1': 'Preparación de la emulsión (sales de hierro)',
+    'tarif3-inc2': 'Exposición UV sobre negativos proporcionados',
+    'tarif3-inc3': 'Revelado en agua y secado',
+    'tarif3-inc4': 'Tirajes para llevar',
+    'paiement-text': 'Pago mediante código QR Nickel, terminal SumUp (tarjeta), o en efectivo. Anticipo del 30 % en la reserva. Cancelación gratuita hasta 72 horas antes.',
+    'tarif-note-gen': 'Los talleres se realizan en Bretaña (Rennes y alrededores) o en sitios exteriores según las series de paisaje. Grupos de 1 a 3 personas. Con reserva previa.',
+    'label-carnets': 'Cuadernos',
+    'carnets-title': 'Reflexiones,\nrelatos, huellas',
+    'carnets-intro': 'Un espacio de texto — narrativa de taller, reflexión sobre el tiempo fotográfico, historia técnica, notas de campo.',
+    'cat-reflexion': 'Reflexión',
+    'post1-title': 'Lo indicial y lo digital: lo que la placa de vidrio resiste al algoritmo',
+    'post1-excerpt': 'La fotografía analógica es una huella física — un contacto entre la luz y la materia sensible. Lo digital es una interpretación estadística de un evento óptico. No son lo mismo, y vale la pena pensar qué implica esta diferencia para el retrato.',
+    'lire': 'Leer',
+    'cat-terrain': 'Terreno',
+    'post2-title': 'El baúl-laboratorio en Brocéliande',
+    'post2-excerpt': 'Notas de la primera sesión al aire libre con el darkbox nómada.',
+    'cat-histoire': 'Historia',
+    'post3-title': 'Archer, 1851: cuando el colodión cambió el retrato',
+    'post3-excerpt': 'Sobre la invención que democratizó — y transformó — la práctica fotográfica del siglo XIX.',
+    'carnets-tous': 'Todos los cuadernos',
+    'label-contact': 'Contacto & reserva',
+    'contact-title': 'Reservar\nun taller',
+    'contact-p1': 'Para los talleres, indique su nivel (no se requieren conocimientos previos), la técnica deseada y sus disponibilidades.',
+    'contact-p2': 'Respondo en 48 horas. Sesiones confirmadas con anticipo.',
+    'contact-localisation': 'Localización',
+    'form-nom': 'Nombre',
+    'form-atelier': 'Taller deseado',
+    'form-atelier-ph': 'Ferrotipo, cianotipo, o pack…',
+    'form-message': 'Mensaje',
+    'form-message-ph': 'Su mensaje…',
+    'form-envoyer': 'Enviar',
+    'footer-droits': 'Todos los derechos reservados · Fotografías al colodión',
+  }
+};
+
+let currentLang = 'fr';
+
+function setLang(lang) {
+  currentLang = lang;
+  const dict = i18n[lang];
+
+  // Mettre à jour <html lang>
+  document.documentElement.lang = lang;
+
+  // Mettre à jour les éléments data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) {
+      el.innerHTML = dict[key].replace(/\n/g, '<br>');
+    }
+  });
+
+  // Mettre à jour les placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key] !== undefined) {
+      el.placeholder = dict[key];
+    }
+  });
+
+  // Mettre à jour les boutons de langue
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+}
+</script>
+
+</body>
+</html>
